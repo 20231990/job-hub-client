@@ -1,4 +1,4 @@
- import React, { useState } from 'react';
+import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
@@ -12,7 +12,7 @@ const Register = () => {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:5000/api/users/register", { // updated URL
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
@@ -30,14 +30,16 @@ const Register = () => {
       setEmail('');
       setPassword('');
 
-      // Optionally: store token in localStorage if backend returns it
+      // Store token if backend returns it
       if (data.token) {
         localStorage.setItem('token', data.token);
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('userName', data.user.name);
       }
 
     } catch (error) {
       console.error(error);
-      setMessage("Registration failed");
+      setMessage("Registration failed. Please try again.");
     }
   };
 
@@ -45,7 +47,6 @@ const Register = () => {
     <div className="bg-gray-100 min-h-screen flex flex-col">
       <Navbar />
 
-      {/* Center Form */}
       <div className="flex-grow flex items-center justify-center py-20 px-4">
         <div className="bg-white w-full max-w-md p-8 rounded-lg shadow-lg">
           <h1 className="text-2xl font-bold text-center mb-6">Register</h1>
@@ -59,7 +60,6 @@ const Register = () => {
               required
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-
             <input
               type="email"
               placeholder="Email"
@@ -68,7 +68,6 @@ const Register = () => {
               required
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-
             <input
               type="password"
               placeholder="Password"
@@ -77,7 +76,6 @@ const Register = () => {
               required
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-
             <button
               type="submit"
               className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"

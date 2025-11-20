@@ -1,91 +1,29 @@
-import React, { useState } from 'react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+const express = require('express');
+const dotenv = require('dotenv');
+const cors = require('cors');
+const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
 
-const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
+dotenv.config();
+connectDB();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+const app = express();
 
-    try {
-      const res = await fetch("http://localhost:5000/api/users/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+app.use(cors({
+  origin: [
+    "http://localhost:3000",                  // local frontend
+    "https://your-frontend.vercel.app"       // deployed frontend
+  ],
+  credentials: true
+}));
+app.use(express.json());
 
-      const data = await res.json();
+// Routes
+app.use('/api/auth', authRoutes);
 
-      if (!res.ok) {
-        setMessage(data.message || "Login failed");
-        return;
-      }
+// Health check
+app.get('/', (req, res) => res.send('Job Hub Server is running...'));
 
-      // Save token and user ID to localStorage
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.user.id);
-
-      setMessage("Login successful!");
-
-      // Redirect to dashboard
-      window.location.href = "/dashboard"; // or use React Router navigate
-
-    } catch (error) {
-      console.error(error);
-      setMessage("Login failed");
-    }
-  };
-
-  return (
-    <div className="bg-gray-100 min-h-screen flex flex-col">
-      <Navbar />
-
-      {/* Center Form */}
-      <div className="flex-grow flex items-center justify-center py-20 px-4">
-        <div className="bg-white w-full max-w-md p-8 rounded-lg shadow-lg">
-          <h1 className="text-2xl font-bold text-center mb-6">Login</h1>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-
-            <button
-              type="submit"
-              className="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              Login
-            </button>
-          </form>
-
-          {message && <p className="text-center mt-4 text-sm text-red-500">{message}</p>}
-
-          <p className="text-center mt-4 text-sm text-gray-600">
-            Don't have an account? <a href="/register" className="text-blue-500 hover:underline">Register</a>
-          </p>
-        </div>
-      </div>
-
-      <Footer />
-    </div>
-  );
-};
-
-export default Login;
+// Start server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
